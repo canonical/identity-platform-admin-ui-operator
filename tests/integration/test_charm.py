@@ -52,7 +52,8 @@ def test_build_and_deploy(
 ) -> None:
     # Deploy dependencies
     bundle_path = Path(__file__).parent / "identity_bundle.yaml"
-    juju.deploy(str(bundle_path), trust=True)
+    # TODO: remove force=True once postgresql-k8s officially supports Juju 4.0
+    juju.deploy(str(bundle_path), trust=True, force=True)
 
     # Deploy local charm
     juju.deploy(

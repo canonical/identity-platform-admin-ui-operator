@@ -131,7 +131,7 @@ class TestUpgrade:
         juju.deploy(
             "self-signed-certificates",
             app=self.self_signed_certificates_app_name,
-            channel="latest/stable",
+            channel="1/stable",
             trust=True,
         )
         juju.deploy(

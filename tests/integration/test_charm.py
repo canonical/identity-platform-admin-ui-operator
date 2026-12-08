@@ -236,7 +236,10 @@ def test_remove_integration(
     remote_app_name = request.getfixturevalue(remote_app_name_fixture)
     with remove_integration(juju, remote_app_name, integration_name):
         juju.wait(
-            ready=all_blocked(ADMIN_SERVICE_APP),
+            ready=and_(
+                all_blocked(ADMIN_SERVICE_APP),
+                lambda s: jubilant.all_agents_idle(s, ADMIN_SERVICE_APP, remote_app_name),
+            ),
             error=any_error(ADMIN_SERVICE_APP),
             timeout=5 * 60,
         )

@@ -183,6 +183,8 @@ def test_database_integration(leader_database_integration_data: Optional[dict]) 
 
 
 def test_create_identity_action(juju: jubilant.Juju) -> None:
+    if juju.cli("version", include_model=False).strip().startswith("4."):
+        pytest.skip("Blocked by juju/juju#23821: object action parameters fail schema validation on Juju 4.0")
     action = juju.run(
         f"{ADMIN_SERVICE_APP}/0",
         "create-identity",

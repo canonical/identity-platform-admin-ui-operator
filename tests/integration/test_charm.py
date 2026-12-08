@@ -52,7 +52,8 @@ def test_build_and_deploy(
 ) -> None:
     # Deploy dependencies
     bundle_path = Path(__file__).parent / "identity_bundle.yaml"
-    juju.deploy(str(bundle_path), trust=True)
+    # TODO: remove force=True once postgresql-k8s officially supports Juju 4.0
+    juju.deploy(str(bundle_path), trust=True, force=True)
 
     # Deploy local charm
     juju.deploy(
@@ -182,6 +183,8 @@ def test_database_integration(leader_database_integration_data: Optional[dict]) 
 
 
 def test_create_identity_action(juju: jubilant.Juju) -> None:
+    if juju.cli("version", include_model=False).strip().startswith("4."):
+        pytest.skip("Blocked by juju/juju#23821: object action parameters fail schema validation on Juju 4.0")
     action = juju.run(
         f"{ADMIN_SERVICE_APP}/0",
         "create-identity",
@@ -233,7 +236,10 @@ def test_remove_integration(
     remote_app_name = request.getfixturevalue(remote_app_name_fixture)
     with remove_integration(juju, remote_app_name, integration_name):
         juju.wait(
-            ready=all_blocked(ADMIN_SERVICE_APP),
+            ready=and_(
+                all_blocked(ADMIN_SERVICE_APP),
+                lambda s: jubilant.all_agents_idle(s, ADMIN_SERVICE_APP, remote_app_name),
+            ),
             error=any_error(ADMIN_SERVICE_APP),
             timeout=5 * 60,
         )
